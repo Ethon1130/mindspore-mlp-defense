@@ -1,0 +1,38 @@
+{
+  "data": {
+    "n_raw_rows": 12330,
+    "n_duplicates_removed": 125,
+    "n_rows": 12205,
+    "n_features": 17,
+    "n_positive": 1908,
+    "positive_rate": 0.15632937320770177
+  },
+  "split": {
+    "train": 7811,
+    "validation": 1953,
+    "test": 2441,
+    "train_pool_for_cv": 9764
+  },
+  "encoded_features": 74,
+  "mlp": {
+    "best_epoch": 25,
+    "best_val_auc": 0.9098062231418113,
+    "pos_weight": 5.397215397215398,
+    "epochs_ran": 37
+  },
+  "threshold": 0.7549999999999999,
+  "config": {
+    "hidden_dims": [
+      64,
+      32
+    ],
+    "dropout": 0.2,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "batch_size": 64,
+    "max_epochs": 100,
+    "patience": 12,
+    "seed": 42
+  },
+  "runtime_seconds": 56.92
+}
