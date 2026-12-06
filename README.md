@@ -1,5 +1,38 @@
 # 在线购物会话购买意向预测（MindSpore / 西瓜书课程项目）
 
+## 答辩版速览
+
+这次实验回答两个问题。一是 MindSpore MLP 和逻辑回归、决策树、随机森林在同一测试集上的表现怎样。二是去掉与交易有关的 `PageValues` 后，MLP 还能保留多少预测能力。
+
+- [答辩 PPT](答辩材料/在线购物购买意向预测_展示优化版.pptx)
+- [逐页答辩稿与备答](答辩材料/在线购物购买意向预测_答辩稿优化版.docx)
+- [原有模型对比](results/metrics.csv) · [新增消融结果](results/pagevalues_ablation.csv)
+
+在仓库根目录依次运行以下命令。
+
+    python -m pip install -r requirements.txt
+    python run_all.py
+    python run_ablation.py
+
+答辩版新增实验已在 Windows、Python 3.12、MindSpore 2.11.0 的 CPU 环境运行。`run_all.py --skip-cv` 可快速演示原模型对比，五折汇总可直接查看仓库里的结果表。
+
+### 去掉 PageValues 的消融实验
+
+`PageValues` 与交易有关，单看全特征成绩很难判断模型有多依赖它。实验保留相同的 7,811 / 1,953 / 2,441 条分层划分和训练配置，两组都从头训练，各自在验证集上按 F1 选阈值，再对同一测试集评分。
+
+| 配置 | 编码维数 | 验证集所选阈值 | 测试 F1 | 测试 ROC-AUC | 测试 PR-AUC（AP） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 保留 PageValues | 74 | 0.705 | 0.6752 | 0.9242 | 0.7191 |
+| 去掉 PageValues | 73 | 0.570 | 0.4125 | 0.7683 | 0.3480 |
+
+去掉该特征后，F1 下降约 0.26，ROC-AUC 下降约 0.16。这说明在这次划分下模型对该特征有明显依赖。下文的 0.6595 是原项目保存的全特征基线。消融表用这次同一环境下从头训练的两组结果计算差值。
+
+PPT 中的 PR-AUC 使用平均精确率 AP。以上结果来自单次固定划分，说明该特征在本次实验中的影响。删除 `PageValues` 后也仍然用了会话全程汇总信息。验证进站早期预测需要指定预测时点，并按当时能拿到的数据重建特征。
+
+原项目与已有基线结果来自 [Aurora-agent/Mindspore_MLP](https://github.com/Aurora-agent/Mindspore_MLP)。数据来自 C. Sakar 和 Y. Kastro 发布的 [UCI Online Shoppers Purchasing Intention Dataset](https://doi.org/10.24432/C5F88Q)，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+
+---
+
 用 MindSpore 从零实现一个 MLP，对电商会话是否最终产生购买（`Revenue`）做二分类，并与 scikit-learn 的逻辑回归、决策树、随机森林做同一套协议下的对比。项目覆盖西瓜书第 2、3、4、5、8 章，规模适中，适合 10 分钟答辩（其中 PPT 6 分钟）。
 
 **一句话总结**：在不平衡的会话数据上，MindSpore MLP 的 F1（0.660）与决策树/随机森林接近，召回率高于两个树模型、仅次于逻辑回归；ROC-AUC/PR-AUC 仅次于随机森林。5 折交叉验证 F1 = 0.658 ± 0.032、AUC = 0.915 ± 0.012，结果稳定。
@@ -74,14 +107,7 @@ project/
 - MindSpore 2.11.0
 - numpy 1.26.4 / pandas 3.1.1 / scikit-learn 1.9.1 / matplotlib 3.11.2 / seaborn 0.13.2
 
-`project` 的虚拟环境在上一级目录：
-
-```bat
-cd D:\Project\machine_learning_Mindspore\project
-..\.venv\Scripts\activate
-pip install -r requirements.txt
-python run_all.py
-```
+在仓库根目录创建虚拟环境，或使用已有 Python 环境安装依赖。运行命令见上方速览。
 
 常用参数：
 
@@ -203,7 +229,7 @@ python run_all.py --force-download
 
 ---
 
-## 7. 答辩 6 分钟 PPT 结构
+## 7. 原版 PPT 结构参考
 
 | 时间 | 幻灯片 | 内容 | 建议图/表 |
 |---|---|---|---|

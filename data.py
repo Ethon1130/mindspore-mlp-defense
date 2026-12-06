@@ -4,6 +4,7 @@ from __future__ import annotations
 import io
 import urllib.request
 import zipfile
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Optional
 
@@ -95,7 +96,7 @@ def split_holdout(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.Data
     )
 
 
-def make_preprocessor() -> ColumnTransformer:
+def make_preprocessor(numeric_features: Sequence[str] = config.NUMERIC_FEATURES) -> ColumnTransformer:
     """Numeric features are standardised; categorical features are one-hot."""
     numeric = Pipeline([("scaler", StandardScaler())])
     categorical = Pipeline(
@@ -112,7 +113,7 @@ def make_preprocessor() -> ColumnTransformer:
     )
     return ColumnTransformer(
         [
-            ("num", numeric, config.NUMERIC_FEATURES),
+            ("num", numeric, list(numeric_features)),
             ("cat", categorical, config.CATEGORICAL_FEATURES),
         ],
         verbose_feature_names_out=False,
@@ -120,8 +121,7 @@ def make_preprocessor() -> ColumnTransformer:
 
 
 def _xy(frame: pd.DataFrame, preprocessor: ColumnTransformer) -> tuple[np.ndarray, np.ndarray]:
-    feature_cols = config.NUMERIC_FEATURES + config.CATEGORICAL_FEATURES
-    X = preprocessor.transform(frame[feature_cols])
+    X = preprocessor.transform(frame[preprocessor.feature_names_in_])
     X = np.asarray(X, dtype=np.float32)
     y = np.asarray(frame[config.TARGET], dtype=np.float32)
     return X, y
@@ -131,6 +131,8 @@ def fit_transform(
     train: pd.DataFrame,
     val: pd.DataFrame,
     test: Optional[pd.DataFrame] = None,
+    *,
+    numeric_features: Sequence[str] = config.NUMERIC_FEATURES,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray,
            Optional[np.ndarray], Optional[np.ndarray], list[str], ColumnTransformer]:
     """Fit the preprocessor on ``train`` only, then transform val/test.
@@ -138,8 +140,8 @@ def fit_transform(
     Fitting only on the training fold is what keeps validation/test free of
     preprocessing leakage.
     """
-    feature_cols = config.NUMERIC_FEATURES + config.CATEGORICAL_FEATURES
-    preprocessor = make_preprocessor()
+    feature_cols = list(numeric_features) + config.CATEGORICAL_FEATURES
+    preprocessor = make_preprocessor(numeric_features)
     X_train = np.asarray(
         preprocessor.fit_transform(train[feature_cols]), dtype=np.float32
     )
